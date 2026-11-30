@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Sentinel · Arima-24</title>
+<meta name="description" content="AI stock-out prevention for Arima-24 supermarkets: detect empty shelves from sales data, diagnose the cause, rank staff tasks, and forecast demand.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">◆</div>
+    <div>
+      <h1>Shelf Sentinel</h1>
+      <p class="sub">AI stock-out prevention · Arima-24, Store #07 (simulated day)</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="clock" id="clock">08:00</div>
+    <button id="btnPlay" class="primary">▶ Play day</button>
+    <button id="btnStep">+15 min</button>
+    <button id="btnReset">Reset</button>
+    <label class="toggle"><input type="checkbox" id="autopilot" checked> Staff follow AI tasks</label>
+  </div>
+</header>
+<div class="progress"><div id="progressBar"></div></div>
+
+<main>
+  <section class="intro">
+    <p><strong>The problem:</strong> shelves go empty in two ways. In a <em>phantom</em> stock-out, the system says there is stock but the shelf is empty because nobody restocked it, it is in the wrong place, or the count is wrong. In a <em>true</em> stock-out, the store runs out before the next delivery. Shelf Sentinel handles both: <b>Detect → Diagnose → Act → Prevent</b>. Press <b>Play day</b> and watch.</p>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-h">
+        <h2>AI task queue</h2>
+        <span class="hint">Ranked by revenue at risk per hour</span>
+      </div>
+      <div id="tasks" class="tasks"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <h2>Shelf view vs system records</h2>
+        <span class="hint">Bar = real shelf fill (camera) · number = system count</span>
+      </div>
+      <div id="shelves" class="shelves"></div>
+      <div class="legend">
+        <span><i class="sw ok"></i>Stocked</span>
+        <span><i class="sw low"></i>Low</span>
+        <span><i class="sw empty"></i>Empty</span>
+        <span><i class="sw phantom"></i>Empty but system shows stock (phantom)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <h2>Prevent: demand forecast and smart reorder</h2>
+      <span class="hint">Seasonal model per item · safety stock sized to forecast error and lead time</span>
+    </div>
+    <div class="fc-controls">
+      <label>Item <select id="fcSku"></select></label>
+      <label class="toggle"><input type="checkbox" id="fcFestival"> Add external signal: festival weekend (+30% Sat–Sun)</label>
+    </div>
+    <div class="fc-wrap">
+      <div id="fcChart" class="fc-chart"></div>
+      <div id="fcStats" class="fc-stats"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Activity log</h2><span class="hint">Everything the AI noticed and what staff did</span></div>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div><b>1 · Detect</b><p>For every item, the model knows its expected sales rate by hour. If an item that should have sold about 4 units hasn't sold any, the chance the shelf is actually stocked is e<sup>−4</sup> ≈ 2%. The item is flagged without any new hardware. Camera shelf scans confirm the gaps.</p></div>
+      <div><b>2 · Diagnose</b><p>It cross-checks the backroom and system records. Stock in the backroom means a <i>restock</i> task. No stock anywhere but the system shows some means <i>phantom inventory</i>: count it, search for it, fix the record. Not enough stock for the rest of the day means a <i>true stock-out</i>: transfer stock from a nearby store or place an emergency order.</p></div>
+      <div><b>3 · Act</b><p>Tasks go to staff phones ranked by revenue at risk per hour. Completing a task fixes the shelf and corrects the inventory record, so automatic reordering works again.</p></div>
+      <div><b>4 · Prevent</b><p>A seasonal demand forecast, plus external signals like festivals and weather, sets safety stock from forecast error and supplier lead time. Essentials are ordered before they run out.</p></div>
+    </div>
+    <p class="fine">Simulated data for a hypothetical chain. In production, inputs come from POS transactions, the inventory system, delivery records and shelf-camera feeds.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
